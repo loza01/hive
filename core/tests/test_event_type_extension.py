@@ -19,6 +19,7 @@ from typing import Any, Literal
 
 import pytest
 
+from framework.host.event_bus import AgentEvent, EventBus, EventType, Subscription
 from framework.llm.stream_events import (
     FinishEvent,
     ReasoningDeltaEvent,
@@ -29,7 +30,6 @@ from framework.llm.stream_events import (
     ToolCallEvent,
     ToolResultEvent,
 )
-from framework.runtime.event_bus import AgentEvent, EventBus, EventType, Subscription
 
 
 # ---------------------------------------------------------------------------
@@ -65,11 +65,7 @@ def collect_text(events: list) -> str:
 
 def extract_tool_calls(events: list) -> list[dict[str, Any]]:
     """Extract tool call info from a stream of events."""
-    return [
-        {"id": e.tool_use_id, "name": e.tool_name, "input": e.tool_input}
-        for e in events
-        if isinstance(e, ToolCallEvent)
-    ]
+    return [{"id": e.tool_use_id, "name": e.tool_name, "input": e.tool_input} for e in events if isinstance(e, ToolCallEvent)]
 
 
 # ---------------------------------------------------------------------------

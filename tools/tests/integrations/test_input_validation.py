@@ -95,9 +95,7 @@ class TestMissingCredentialsError:
         _CRED_TOOL_ENTRIES,
         ids=_CRED_TOOL_IDS,
     )
-    def test_missing_credentials_returns_error_and_help(
-        self, spec_name: str, tool_name: str, monkeypatch: pytest.MonkeyPatch
-    ):
+    def test_missing_credentials_returns_error_and_help(self, spec_name: str, tool_name: str, monkeypatch: pytest.MonkeyPatch):
         """Calling a tool without credentials returns {error, help}."""
         # Clear all credential env vars
         for env_var in _ENV_VARS_TO_CLEAR.get(spec_name, []):
@@ -114,15 +112,9 @@ class TestMissingCredentialsError:
 
         result = fn(**args)
 
-        assert isinstance(result, dict), (
-            f"Tool '{tool_name}' should return a dict, got {type(result)}"
-        )
-        assert "error" in result, (
-            f"Tool '{tool_name}' missing credentials should return {{'error': ...}}, got {result}"
-        )
-        assert "help" in result, (
-            f"Tool '{tool_name}' missing credentials should return {{'help': ...}}, got {result}"
-        )
+        assert isinstance(result, dict), f"Tool '{tool_name}' should return a dict, got {type(result)}"
+        assert "error" in result, f"Tool '{tool_name}' missing credentials should return {{'error': ...}}, got {result}"
+        assert "help" in result, f"Tool '{tool_name}' missing credentials should return {{'help': ...}}, got {result}"
 
 
 # ---------------------------------------------------------------------------
@@ -138,9 +130,7 @@ class TestMissingRequiredParams:
         _CRED_TOOL_ENTRIES,
         ids=_CRED_TOOL_IDS,
     )
-    def test_missing_required_params_returns_error(
-        self, spec_name: str, tool_name: str, monkeypatch: pytest.MonkeyPatch
-    ):
+    def test_missing_required_params_returns_error(self, spec_name: str, tool_name: str, monkeypatch: pytest.MonkeyPatch):
         """Calling a tool with no args raises TypeError or returns error dict."""
         # Set credential so we can test param validation separately
         spec = CREDENTIAL_SPECS[spec_name]
@@ -149,11 +139,7 @@ class TestMissingRequiredParams:
         fn = _register_and_get_fn(tool_name)
 
         sig = inspect.signature(fn)
-        required_params = [
-            name
-            for name, param in sig.parameters.items()
-            if param.default is inspect.Parameter.empty
-        ]
+        required_params = [name for name, param in sig.parameters.items() if param.default is inspect.Parameter.empty]
 
         if not required_params:
             pytest.skip(f"Tool '{tool_name}' has no required params")
@@ -163,9 +149,7 @@ class TestMissingRequiredParams:
             result = fn()
             # If it returns (doesn't raise), it should be an error dict
             if isinstance(result, dict):
-                assert "error" in result, (
-                    f"Tool '{tool_name}' called with no args returned success: {result}"
-                )
+                assert "error" in result, f"Tool '{tool_name}' called with no args returned success: {result}"
         except TypeError:
             # TypeError from missing positional args is acceptable
             pass

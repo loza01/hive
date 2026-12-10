@@ -1,6 +1,6 @@
 # Agent Development Environment Setup
 
-Complete setup guide for building and running goal-driven agents with the Aden Agent Framework.
+Complete setup guide for building and running goal-driven agents with the Hive.
 
 ## Quick Setup
 
@@ -10,26 +10,33 @@ Complete setup guide for building and running goal-driven agents with the Aden A
 ```
 
 > **Note for Windows Users:**
-> Running the setup script on native Windows shells (PowerShell / Git Bash) may sometimes fail due to Python App Execution Aliases.
-> It is **strongly recommended to use WSL (Windows Subsystem for Linux)** for a smoother setup experience.
+> Native Windows is supported via `quickstart.ps1`. Run it in PowerShell 5.1+. Disable "App Execution Aliases" in Windows settings to avoid Python path conflicts.
 
 This will:
 
 - Check Python version (requires 3.11+)
 - Install the core framework package (`framework`)
 - Install the tools package (`aden_tools`)
+- Initialize encrypted credential store (`~/.hive/credentials`)
+- Configure default LLM provider
 - Fix package compatibility issues (openai + litellm)
 - Verify all installations
 
 ## Windows Setup
 
-Windows users should use **WSL (Windows Subsystem for Linux)** to set up and run agents.
+Native Windows is supported. Run the PowerShell quickstart:
 
-1. [Install WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install) if you haven't already:
+```powershell
+.\quickstart.ps1
+```
+
+Alternatively, you can use WSL:
+
+1. [Install WSL 2](https://learn.microsoft.com/en-us/windows/wsl/install):
    ```powershell
    wsl --install
    ```
-2. Open your WSL terminal, clone the repo, and run the quickstart script:
+2. Open your WSL terminal, clone the repo, and run:
    ```bash
    ./quickstart.sh
    ```
@@ -59,42 +66,6 @@ source .venv/bin/activate
 ./quickstart.sh
 ```
 
-## Manual Setup (Alternative)
-
-If you prefer to set up manually or the script fails:
-
-### 1. Install Core Framework
-
-```bash
-cd core
-uv pip install -e .
-```
-
-### 2. Install Tools Package
-
-```bash
-cd tools
-uv pip install -e .
-```
-
-### 3. Upgrade OpenAI Package
-
-```bash
-# litellm requires openai >= 1.0.0
-uv pip install --upgrade "openai>=1.0.0"
-```
-
-### 4. Verify Installation
-
-```bash
-uv run python -c "import framework; print('✓ framework OK')"
-uv run python -c "import aden_tools; print('✓ aden_tools OK')"
-uv run python -c "import litellm; print('✓ litellm OK')"
-```
-
-> **Windows Tip:**
-> On Windows, if the verification commands fail, ensure you are running them in **WSL** or after **disabling Python App Execution Aliases** in Windows Settings → Apps → App Execution Aliases.
-
 ## Requirements
 
 ### Python Version
@@ -108,55 +79,11 @@ uv run python -c "import litellm; print('✓ litellm OK')"
 - pip (latest version)
 - 2GB+ RAM
 - Internet connection (for LLM API calls)
-- For Windows users: WSL 2 is recommended for full compatibility.
+- For Windows users: PowerShell 5.1+ (native) or WSL 2.
 
-### API Keys (Optional)
+### API Keys
 
-For running agents with real LLMs:
-
-```bash
-export ANTHROPIC_API_KEY="your-key-here"
-```
-
-Windows (PowerShell):
-
-```powershell
-$env:ANTHROPIC_API_KEY="your-key-here"
-```
-
-## Running Agents
-
-All agent commands must be run from the project root with `PYTHONPATH` set:
-
-```bash
-# From /hive/ directory
-PYTHONPATH=exports uv run python -m agent_name COMMAND
-```
-
-Windows (PowerShell):
-
-```powershell
-$env:PYTHONPATH="core;exports"
-python -m agent_name COMMAND
-```
-
-### Example: Support Ticket Agent
-
-```bash
-# Validate agent structure
-PYTHONPATH=exports uv run python -m your_agent_name validate
-
-# Show agent information
-PYTHONPATH=exports uv run python -m your_agent_name info
-
-# Run agent with input
-PYTHONPATH=exports uv run python -m your_agent_name run --input '{
-  "task": "Your input here"
-}'
-
-# Run in mock mode (no LLM calls)
-PYTHONPATH=exports uv run python -m your_agent_name run --mock --input '{...}'
-```
+We recommend using `quickstart.sh` for LLM API credential setup and the credentials UI/tooling for tool credentials.
 
 ## Building New Agents and Run Flow
 
@@ -168,18 +95,27 @@ Build and run an agent using Claude Code CLI with the agent building skills:
 ./quickstart.sh
 ```
 
-This verifies agent-related Claude Code skills are available:
+This sets up the MCP tools and workflows for building agents.
 
-- `/hive` - Complete workflow for building agents
-- `/hive-create` - Step-by-step build guide
-- `/hive-concepts` - Fundamental concepts
-- `/hive-patterns` - Best practices
-- `/hive-test` - Test and validate agents
+### Cursor IDE Support
+
+MCP tools are also available in Cursor. To enable:
+
+1. Open Command Palette (`Cmd+Shift+P` / `Ctrl+Shift+P`)
+2. Run `MCP: Enable` to enable MCP servers
+3. Restart Cursor to load the MCP servers from `.cursor/mcp.json`
+4. Open Agent chat and verify MCP tools are available
 
 ### 2. Build an Agent
 
+**Claude Code:**
 ```
-claude> /hive
+Use the files-tools initialize_and_build_agent tool to scaffold a new agent
+```
+
+**Codex CLI:**
+```
+Start Codex in the repo root and use the configured MCP tools
 ```
 
 Follow the prompts to:
@@ -194,47 +130,17 @@ This step creates the initial agent structure required for further development.
 ### 3. Define Agent Logic
 
 ```
-claude> /hive-concepts
+claude> architecture guidance
 ```
 
 Follow the prompts to:
 
 1. Understand the agent architecture and file structure
 2. Define the agent's goal, success criteria, and constraints
-3. Learn node types (LLM, tool-use, router, function)
+3. Learn node types (event_loop only)
 4. Discover and validate available tools before use
 
 This step establishes the core concepts and rules needed before building an agent.
-
-### 4. Apply Agent Patterns
-
-```
-claude> /hive-patterns
-```
-
-Follow the prompts to:
-
-1. Apply best-practice agent design patterns
-2. Add pause/resume flows for multi-turn interactions
-3. Improve robustness with routing, fallbacks, and retries
-4. Avoid common anti-patterns during agent construction
-
-This step helps optimize agent design before final testing.
-
-### 5. Test Your Agent
-
-```
-claude> /hive-test
-```
-
-Follow the prompts to:
-
-1. Generate test guidelines for constraints and success criteria
-2. Write agent tests directly under `exports/{agent}/tests/`
-3. Run goal-based evaluation tests
-4. Debug failing tests and iterate on agent improvements
-
-This step verifies that the agent meets its goals before production use.
 
 ## Troubleshooting
 
@@ -273,18 +179,20 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ### "ModuleNotFoundError: No module named 'framework'"
 
-**Solution:** Install the core package:
+**Solution:** Sync the workspace dependencies:
 
 ```bash
-cd core && uv pip install -e .
+# From repository root
+uv sync
 ```
 
 ### "ModuleNotFoundError: No module named 'aden_tools'"
 
-**Solution:** Install the tools package:
+**Solution:** Sync the workspace dependencies:
 
 ```bash
-cd tools && uv pip install -e .
+# From repository root
+uv sync
 ```
 
 Or run the setup script:
@@ -342,76 +250,84 @@ The Hive framework consists of three Python packages:
 
 ```
 hive/
+├── .venv/                   # Single workspace venv (created by uv sync)
 ├── core/                    # Core framework (runtime, graph executor, LLM providers)
 │   ├── framework/
-│   ├── .venv/              # Created by quickstart.sh
 │   └── pyproject.toml
 │
 ├── tools/                   # Tools and MCP servers
 │   ├── src/
 │   │   └── aden_tools/     # Actual package location
-│   ├── .venv/              # Created by quickstart.sh
 │   └── pyproject.toml
 │
-└── exports/                 # Agent packages (user-created, gitignored)
-    └── your_agent_name/     # Created via /hive-create
+├── exports/                 # Agent packages (user-created, gitignored)
+│   └── your_agent_name/     # Created via files-tools workflow
+│
+└── examples/
+    └── recipes/             # Prompt-only agent recipes
 ```
 
-## Separate Virtual Environments
+## Virtual Environment Setup
 
-The project uses **separate virtual environments** for `core` and `tools` packages to:
+Hive uses **uv workspaces** to manage dependencies. When you run `uv sync` from the repository root, a **single `.venv`** is created at the root containing both packages.
 
-- Isolate dependencies and avoid conflicts
-- Allow independent development and testing of each package
-- Enable MCP servers to run with their specific dependencies
+### Benefits of Workspace Mode
+
+- **Single environment** - No need to switch between multiple venvs
+- **Unified dependencies** - Consistent package versions across core and tools
+- **Simpler development** - One activation, access to everything
 
 ### How It Works
 
-When you run `./quickstart.sh` or `uv sync` in each directory:
+When you run `./quickstart.sh` or `uv sync`:
 
-1. **core/.venv/** - Contains the `framework` package and its dependencies (anthropic, litellm, mcp, etc.)
-2. **tools/.venv/** - Contains the `aden_tools` package and its dependencies (beautifulsoup4, pandas, etc.)
+1. **/.venv/** - Single root virtual environment is created
+2. Both `framework` (from core/) and `aden_tools` (from tools/) are installed
+3. All dependencies (anthropic, litellm, beautifulsoup4, pandas, etc.) are resolved together
+
+If you need to refresh the environment:
+
+```bash
+# From repository root
+uv sync
+```
 
 ### Cross-Package Imports
 
 The `core` and `tools` packages are **intentionally independent**:
 
 - **No cross-imports**: `framework` does not import `aden_tools` directly, and vice versa
-- **Communication via MCP**: Tools are exposed to agents through MCP servers, not direct Python imports
-- **Runtime integration**: The agent runner loads tools via the MCP protocol at runtime
+- **Built-in tools run in-process**: the runtime imports Hive's own tool groups from `tools/src` directly (see [Tools](tools.md))
+- **External tools via MCP**: servers added with `hive mcp add` are started and spoken to over MCP at runtime
 
-If you need to use both packages in a single script (e.g., for testing), you have two options:
+If you need to use both packages in a single script (e.g., for testing), prefer `uv run` with `PYTHONPATH`:
 
 ```bash
-# Option 1: Install both in a shared environment
-uv venv
-source .venv/bin/activate
-uv pip install -e core/ -e tools/
-
-# Option 2: Use PYTHONPATH (for quick testing)
 PYTHONPATH=tools/src uv run python your_script.py
 ```
 
 ### MCP Server Configuration
 
-The `.mcp.json` at project root configures MCP servers to use their respective virtual environments:
+The `.mcp.json` at project root exposes Hive's tool servers to IDE agents (such as Claude Code), run through `uv run` in each package directory. Hive's own agents don't use it:
 
 ```json
 {
   "mcpServers": {
-    "agent-builder": {
-      "command": "core/.venv/bin/python",
-      "args": ["-m", "framework.mcp.agent_builder_server"]
+    "files-tools": {
+      "command": "uv",
+      "args": ["run", "files_server.py", "--stdio"],
+      "cwd": "tools"
     },
     "tools": {
-      "command": "tools/.venv/bin/python",
-      "args": ["-m", "aden_tools.mcp_server", "--stdio"]
+      "command": "uv",
+      "args": ["run", "mcp_server.py", "--stdio"],
+      "cwd": "tools"
     }
   }
 }
 ```
 
-This ensures each MCP server runs with its correct dependencies.
+This ensures each MCP server runs with the correct project environment managed by `uv`.
 
 ### Why PYTHONPATH is Required
 
@@ -437,7 +353,7 @@ This design allows agents in `exports/` to be:
 ### 2. Build Agent (Claude Code)
 
 ```
-claude> /hive
+Use the files-tools initialize_and_build_agent tool
 Enter goal: "Build an agent that processes customer support tickets"
 ```
 
@@ -450,39 +366,67 @@ PYTHONPATH=exports uv run python -m your_agent_name validate
 ### 4. Test Agent
 
 ```
-claude> /hive-test
+claude> test workflow
 ```
 
 ### 5. Run Agent
 
 ```bash
-PYTHONPATH=exports uv run python -m your_agent_name run --input '{...}'
+# Interactive dashboard
+hive open
+
+# Or run directly
+hive run exports/your_agent_name --input '{"task": "..."}'
 ```
 
-## IDE Setup
+## Testing with Dummy Agents
 
-### VSCode
+The repository includes a suite of dummy agents under `core/tests/dummy_agents/` for end-to-end testing against real LLM providers. These are **not** part of CI — they make real API calls and are meant to be run manually to verify the executor works correctly.
 
-Add to `.vscode/settings.json`:
+### Running the Tests
 
-```json
-{
-  "python.analysis.extraPaths": [
-    "${workspaceFolder}/core",
-    "${workspaceFolder}/exports"
-  ],
-  "python.autoComplete.extraPaths": [
-    "${workspaceFolder}/core",
-    "${workspaceFolder}/exports"
-  ]
-}
+```bash
+cd core && uv run python tests/dummy_agents/run_all.py
 ```
 
-### PyCharm
+The script auto-detects available LLM credentials and prompts you to pick a provider. You need at least one of:
 
-1. Open Project Settings → Project Structure
-2. Mark `core` as Sources Root
-3. Mark `exports` as Sources Root
+- `ANTHROPIC_API_KEY`
+- `OPENAI_API_KEY`
+- `GEMINI_API_KEY`
+- `KIMI_API_KEY`
+- `ZAI_API_KEY`
+- A Claude Code, Codex, or Kimi subscription
+
+For verbose output with live LLM logs, tool calls, and node traversal details:
+
+```bash
+cd core && uv run python tests/dummy_agents/run_all.py --verbose
+```
+
+### What's Covered
+
+| Agent          | Tests | Coverage                                          |
+| -------------- | ----- | ------------------------------------------------- |
+| echo           | 2     | Single-node lifecycle, basic `set_output`          |
+| pipeline       | 4     | Multi-node traversal, `input_mapping`, conversation modes |
+| branch         | 3     | Conditional edges, LLM-driven routing              |
+| parallel_merge | 4     | Fan-out/fan-in, failure strategies                  |
+| retry          | 4     | Retry mechanics, exhaustion, `ON_FAILURE` edges     |
+| feedback_loop  | 3     | Feedback cycles, `max_node_visits`                  |
+| worker         | 4     | Real MCP tools (`get_current_time`, `save_data`/`load_data`) |
+
+Typical runtime is 1–3 minutes depending on provider latency.
+
+### Running Individual Test Files
+
+You can also run a specific dummy agent test with pytest directly:
+
+```bash
+cd core && uv run pytest tests/dummy_agents/test_echo.py -v
+```
+
+> **Note:** Individual pytest runs require the LLM provider to be configured via the `conftest.py` fixture. The `run_all.py` script handles this automatically.
 
 ## Environment Variables
 
@@ -490,35 +434,21 @@ Add to `.vscode/settings.json`:
 
 ```bash
 export ANTHROPIC_API_KEY="sk-ant-..."
+export OPENROUTER_API_KEY="your-openrouter-key"  # Optional
+export HIVE_API_KEY="your-hive-key"              # Optional
 ```
+
+Quickstart also supports selecting OpenRouter and Hive LLM interactively. See [configuration.md](./configuration.md) for the full configuration examples.
 
 ### Optional Configuration
 
 ```bash
-# Credentials storage location (default: ~/.aden/credentials)
-export ADEN_CREDENTIALS_PATH="/custom/path"
+# Fernet encryption key for credential store at ~/.hive/credentials
+export HIVE_CREDENTIAL_KEY="your-fernet-key"
 
-# Agent storage location (default: /tmp)
+# Agent storage location (default: ~/.hive/agents/{agent_name}/)
 export AGENT_STORAGE_PATH="/custom/storage"
 ```
-
-## Additional Resources
-
-- **Framework Documentation:** [core/README.md](../core/README.md)
-- **Tools Documentation:** [tools/README.md](../tools/README.md)
-- **Example Agents:** [exports/](../exports/)
-- **Agent Building Guide:** [.claude/skills/hive-create/SKILL.md](../.claude/skills/hive-create/SKILL.md)
-- **Testing Guide:** [.claude/skills/hive-test/SKILL.md](../.claude/skills/hive-test/SKILL.md)
-
-## Contributing
-
-When contributing agent packages:
-
-1. Place agents in `exports/agent_name/`
-2. Follow the standard agent structure (see existing agents)
-3. Include README.md with usage instructions
-4. Add tests if using `/hive-test`
-5. Document required environment variables
 
 ## Support
 

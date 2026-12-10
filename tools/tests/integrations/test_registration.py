@@ -123,27 +123,20 @@ class TestExpectedToolsRegistered:
 
         registered = set(mcp._tool_manager._tools.keys())
         for tool_name in expected_tools:
-            assert tool_name in registered, (
-                f"Tool '{tool_name}' expected from {short_name} "
-                f"but not found. Registered: {sorted(registered)}"
-            )
+            assert tool_name in registered, f"Tool '{tool_name}' expected from {short_name} but not found. Registered: {sorted(registered)}"
 
     def test_register_all_tools_returns_complete_list(self):
         """register_all_tools() return list matches actually registered tools."""
         from aden_tools.tools import register_all_tools
 
         mcp = FastMCP("test-all")
-        returned_names = register_all_tools(mcp, credentials=None)
+        returned_names = register_all_tools(mcp, credentials=None, include_unverified=True)
         registered = set(mcp._tool_manager._tools.keys())
 
         # Every returned name must actually be registered
         for name in returned_names:
-            assert name in registered, (
-                f"register_all_tools() lists '{name}' but it was not registered"
-            )
+            assert name in registered, f"register_all_tools() lists '{name}' but it was not registered"
 
         # Every registered tool must be in the return list
         for name in registered:
-            assert name in returned_names, (
-                f"Tool '{name}' is registered but not in register_all_tools() return list"
-            )
+            assert name in returned_names, f"Tool '{name}' is registered but not in register_all_tools() return list"
